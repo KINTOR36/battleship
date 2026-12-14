@@ -114,4 +114,19 @@ public class Board {
             }
         }
     }
+
+    public java.util.List<int[]> getSunkShipCoordinates(int r, int c) {
+        java.util.List<int[]> coords = new java.util.ArrayList<>();
+        Ship ship = cells[r][c].getShip();
+        if (ship == null) return coords;
+        
+        for (int i = 0; i < SIZE; i++) {
+            for (int j = 0; j < SIZE; j++) {
+                if (cells[i][j].getShip() == ship) {
+                    coords.add(new int[]{i, j});
+                }
+            }
+        }
+        return coords;
+    }
 }
