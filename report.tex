@@ -1,0 +1,551 @@
+\documentclass[a4paper,12pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T2A]{fontenc}
+\usepackage[russian]{babel}
+\usepackage[left=2.5cm,right=1.5cm,top=2cm,bottom=2cm]{geometry}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{booktabs}
+\usepackage[labelsep=endash]{caption}
+\captionsetup[table]{
+    labelsep=endash,
+    justification=raggedright,
+    singlelinecheck=false
+}
+\captionsetup[figure]{name=Рисунок}
+\usepackage{float}
+
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue}
+
+% Плейсхолдер для скриншотов
+\newcommand{\screenshot}[2]{%
+  \begin{figure}[H]
+    \centering
+    \IfFileExists{images/#1}{%
+      \includegraphics[width=1\textwidth]{images/#1}%
+    }{%
+      \fbox{\parbox[c][5cm][c]{0.8\textwidth}{\centering
+        \textbf{[Место для скриншота \texttt{images/#1}]}\\[0.3cm]
+        \small #2}}%
+    }
+    \caption{#2}
+  \end{figure}
+}
+
+\begin{document}
+
+% ===================== ТИТУЛЬНЫЙ ЛИСТ (по образцу) =====================
+\begin{titlepage}
+    \centering
+    
+    {\small
+    МИНИСТЕРСТВО НАУКИ И ВЫСШЕГО ОБРАЗОВАНИЯ\\
+    РОССИЙСКОЙ ФЕДЕРАЦИИ\\
+    федеральное государственное автономное образовательное учреждение\\
+    высшего образования\\
+    <<САНКТ-ПЕТЕРБУРГСКИЙ ГОСУДАРСТВЕННЫЙ УНИВЕРСИТЕТ\\
+    АЭРОКОСМИЧЕСКОГО ПРИБОРОСТРОЕНИЯ>>\par}
+    
+    \vspace{1.2cm}
+    {\normalsize КАФЕДРА № 25\par}
+    
+    \vspace{1.0cm}
+    \begin{flushleft}
+        \normalsize
+        ОТЧЕТ\\
+        ЗАЩИЩЕН С ОЦЕНКОЙ\\[0.7cm]
+        ПРЕПОДАВАТЕЛЬ\\[0.8cm]
+        
+        \noindent
+        \begin{tabular*}{\textwidth}{@{}l@{\extracolsep{\fill}}c@{\extracolsep{\fill}}r@{}}
+            \underline{\makebox[4.8cm][l]{канд. техн. наук}} &
+            \underline{\makebox[4.5cm][c]{}} &
+            \underline{\makebox[4.5cm][c]{Е.М. Линский}} \\[-0.1cm]
+            {\scriptsize должность, уч. степень, звание} &
+            {\scriptsize подпись, дата} &
+            {\scriptsize инициалы, фамилия}
+        \end{tabular*}
+    \end{flushleft}
+    
+    \vspace{2.2cm}
+    \begin{center}
+        {\large ОТЧЕТ О КУРСОВОЙ РАБОТЕ}\\[0.4cm]
+        {\Large\textbf{Сетевая игра <<Морской бой>>}}\\[0.4cm]
+        {\normalsize по дисциплине: ТЕХНОЛОГИИ ПРОГРАММИРОВАНИЯ}\\
+    \end{center}
+    
+    \vspace{1.2cm}
+    \begin{flushleft}
+        \normalsize
+        РАБОТУ ВЫПОЛНИЛ\\[0.7cm]
+        
+        \noindent
+        \begin{tabular*}{\textwidth}{@{}l@{\extracolsep{\fill}}c@{\extracolsep{\fill}}r@{}}
+            {\makebox[4.8cm][l]{СТУДЕНТ гр. № 2455}} &
+            \underline{\makebox[4.5cm][c]{19.12.2026}} &
+            \underline{\makebox[4.5cm][c]{М. Ю. Розанов}} \\[-0.1cm]
+            & {\scriptsize подпись, дата} &
+            {\scriptsize инициалы, фамилия}
+        \end{tabular*}
+    \end{flushleft}
+    
+    \vfill
+    \begin{center}
+        {\normalsize Санкт-Петербург 2026}
+    \end{center}
+\end{titlepage}
+\newpage
+
+\setcounter{page}{2}
+
+\tableofcontents
+\newpage
+
+% ===================== 1 ФУНКЦИОНАЛЬНАЯ СПЕЦИФИКАЦИЯ =====================
+\section{Функциональная спецификация}
+\textbf{Название работы:} Сетевая игра <<Морской бой>>.
+
+\textbf{Цель работы:} разработать клиент-серверное приложение для игры в <<Морской бой>> по сети между двумя пользователями. Сервер управляет игровыми комнатами, обрабатывает ходы, ведёт логирование и хранит статистику. Клиент предоставляет интерфейс для подключения, выбора игры и совершения ходов.
+
+В системе предусмотрено два режима интерфейса, которые пользователь выбирает при запуске клиента: графический (Swing) и текстовый (консольный). Протокол обмена данными не зависит от режима интерфейса, поэтому два игрока с разными интерфейсами могут играть в одном матче.
+
+Возможности в зависимости от состояния клиента приведены в таблице 1.
+
+\begin{table}[H]
+\centering
+\caption{Возможности в зависимости от состояния клиента}
+\begin{tabular}{|l|c|c|c|c|}
+\hline
+\textbf{Функция} & \textbf{Не подключён} & \textbf{В лобби} & \textbf{Хост} & \textbf{Второй игрок}\\
+\hline
+Подключение к серверу & + & -- & -- & --\\
+Просмотр списка комнат & -- & + & -- & --\\
+Создание комнаты & -- & + & -- & --\\
+Присоединение к комнате & -- & + & -- & --\\
+Просмотр статистики & -- & + & -- & --\\
+Расстановка кораблей (GUI) & -- & -- & + & +\\
+Подтверждение готовности & -- & -- & + & +\\
+Ход первым & -- & -- & + & --\\
+Ход вторым & -- & -- & -- & +\\
+Выстрел (в свой ход) & -- & -- & + & +\\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Базовая функциональность}
+\begin{enumerate}[label=\arabic*.]
+    \item \textbf{Клиент-серверное взаимодействие.} Обмен данными идёт по протоколу TCP через сокеты; сообщения сериализуются (\texttt{Serializable}).
+    \item \textbf{Поддержка нескольких игровых сессий (комнат).} Сервер хранит комнаты в \texttt{ConcurrentHashMap}; в каждой комнате может быть не более двух игроков.
+    \item \textbf{Графический интерфейс (Swing).} Лобби с полями ввода (IP, порт, никнейм, название комнаты), игровое поле $10\times10$ в виде сетки кнопок, панель лога событий, кнопки управления.
+    \item \textbf{Текстовый (консольный) интерфейс.} Вывод поля символами, ввод координат с клавиатуры. Работает по тому же протоколу.
+    \item \textbf{Выбор режима интерфейса при запуске.} Пользователь сам выбирает, запустить \texttt{SwingClient} или \texttt{ConsoleClient}.
+    \item \textbf{Игра разных интерфейсов в одном матче.} Два клиента (\texttt{SwingClient} и \texttt{ConsoleClient}) могут играть в одной комнате, так как протокол одинаковый.
+    \item \textbf{Главное меню.} Создание игры, присоединение к игре, просмотр статистики, отключение.
+    \item \textbf{Игровое поле $10\times10$ и стандартный флот.} 1 четырёхпалубный, 2 трёхпалубных, 3 двухпалубных, 4 однопалубных корабля.
+    \item \textbf{Автоматическая расстановка кораблей.} Генерация сервером с проверкой, что корабли не касаются даже диагонально.
+    \item \textbf{Логика ходов.} При попадании игрок продолжает ходить, при промахе ход переходит противнику.
+    \item \textbf{<<Туман войны>>.} Клиент отображает своё поле полностью, а поле противника --- только собственные выстрелы.
+    \item \textbf{Завершение игры.} Когда все корабли одного из игроков потоплены, сервер объявляет победителя.
+    \item \textbf{Логирование.} Сервер пишет действия в \texttt{server.log} (подключение клиента с IP, создание комнаты, ход, завершение игры).
+    \item \textbf{Статистика.} Запись в \texttt{stats.txt} результатов завершённых игр.
+    \item \textbf{Разделение по MVC.} Пакеты \texttt{model}, \texttt{view}, \texttt{controller}, \texttt{network}.
+    \item \textbf{Упаковка в JAR.} Сборка Maven.
+    \item \textbf{Unit-тесты.} JUnit 5 для модели (\texttt{BoardTest}).
+\end{enumerate}
+
+\subsection{Дополнительная функциональность}
+\begin{enumerate}[label=\arabic*.]
+    \item \textbf{Исходный код в репозитории на GitHub.}
+    \item \textbf{Автоматизация сборки Maven.} Цели \texttt{clean}, \texttt{compile}, \texttt{test}, \texttt{package}.
+    \item \textbf{Расширенная статистика (топ-10).} Запрос \texttt{GET\_STATS} собирает победы из \texttt{stats.txt} и выводит топ-10 игроков.
+    \item \textbf{Ручная расстановка кораблей в GUI.} Кнопка <<Перемешать мои корабли>> и <<Я готов к бою!>>.
+    \item \textbf{Простая анимация взрыва.} При попадании в корабль в графическом интерфейсе проигрывается 3-кадровая анимация через \texttt{javax.swing.Timer}.
+\end{enumerate}
+
+\subsection{Ограничения}
+\begin{itemize}
+    \item Приложение работает на JDK 11+ (проверено на JDK 25).
+    \item Из сторонних библиотек используется только JUnit 5 (область \texttt{test}); остальное --- стандартная библиотека JDK.
+    \item Хранение данных --- текстовые файлы \texttt{server.log} и \texttt{stats.txt} в каталоге запуска сервера.
+    \item Количество игроков в одной комнате ограничено двумя.
+    \item Исходный код оформлен в соответствии с Java Code Conventions.
+\end{itemize}
+
+% ===================== 2 РУКОВОДСТВО ПОЛЬЗОВАТЕЛЯ =====================
+\section{Руководство пользователя}
+
+\subsection{Запуск приложения}
+Для запуска необходимо:
+\begin{enumerate}
+    \item Установить JDK 11 (или выше) и Maven.
+    \item Собрать проект из корневой папки:
+    \begin{verbatim}
+    mvn clean package
+    \end{verbatim}
+    \item В каталоге \texttt{target/} появится файл \texttt{battleship-1.0.jar}.
+    \item Запустить сервер (в отдельном окне терминала):
+    \begin{verbatim}
+    java -cp target/battleship-1.0.jar org.battleship.network.GameServer
+    \end{verbatim}
+    \item Запустить графический клиент:
+    \begin{verbatim}
+    java -cp target/battleship-1.0.jar org.battleship.view.SwingClient
+    \end{verbatim}
+    \item Либо консольный клиент:
+    \begin{verbatim}
+    java -cp target/battleship-1.0.jar org.battleship.view.ConsoleClient
+    \end{verbatim}
+\end{enumerate}
+При запуске сервер пишет в консоль строку \texttt{Сервер запущен на порту 8000} и создаёт файл \texttt{server.log}.
+
+\subsection{Подключение и лобби}
+После запуска графического клиента открывается окно лобби (рисунок 1). В верхней части расположены поля для ввода IP-адреса, порта, никнейма и названия комнаты, а также кнопка <<Подключиться>>.
+
+\screenshot{lobby.png}{Окно лобби графического клиента}
+
+После подключения становятся активны кнопки <<Обновить список комнат>>, <<Создать игру>>, <<Присоединиться>>, <<Статистика>>. Слева отображается список доступных комнат (где ждёт второй игрок).
+
+\subsection{Этап расстановки кораблей}
+Когда игрок создаёт комнату или присоединяется к существующей, сервер присылает ему сообщение \texttt{BOARD\_UPDATED} с автоматически сгенерированным полем. Экран переключается на игровую панель (рисунок 2). Внизу расположены кнопки <<Перемешать мои корабли>> и <<Я готов к бою!>>.
+
+\screenshot{setup.png}{Этап расстановки кораблей}
+
+После подтверждения готовности обоими игроками сервер присылает \texttt{START\_GAME}, и начинается игровой процесс. Первым ходит создатель комнаты (\texttt{player1}).
+
+\subsection{Игровой процесс}
+На экране (рисунок 3) отображаются два поля $10\times10$: ваше поле и поле противника (в режиме <<тумана войны>>). Справа --- лог событий. Вверху --- текущее состояние игры.
+
+\screenshot{game.png}{Игровой экран}
+
+При клике по клетке поля противника (когда ваш ход) отправляется выстрел. Если вы попали в корабль, клетка закрашивается красным с символом <<X>> и проигрывается анимация взрыва (3 кадра: жёлтая звезда $\to$ оранжевый плюс $\to$ красный крест). При промахе клетка закрашивается серым с точкой. При уничтожении корабля клетки вокруг него автоматически помечаются как промахи.
+
+\subsection{Просмотр статистики}
+Кнопка <<Статистика>> запрашивает у сервера данные из \texttt{stats.txt} и отображает диалоговое окно с топ-10 игроков по количеству побед (рисунок 4).
+
+\screenshot{stats.png}{Окно статистики (топ-10 игроков)}
+
+\subsection{Консольный клиент}
+Консольный клиент (рисунок 5) работает по тому же протоколу. При запуске запрашивается никнейм, IP и порт. Далее показывается текстовое главное меню (создать/присоединиться/статистика/выход). При игре выводятся два поля символами: \texttt{.} --- пусто, \texttt{\#} --- корабль (только на своём поле), \texttt{o} --- промах, \texttt{X} --- попадание.
+
+\screenshot{console.png}{Консольный клиент}
+
+\subsection{Тестовые сценарии}
+Для проверки работы рекомендуется выполнить следующие сценарии (таблица 2).
+
+\begin{table}[H]
+\centering
+\caption{Тестовые сценарии}
+\begin{tabular}{|c|p{6cm}|p{5cm}|}
+\hline
+\textbf{№} & \textbf{Действия} & \textbf{Ожидаемый результат}\\
+\hline
+1 & Два GUI-клиента: создать комнату, присоединиться, вдвоём нажать <<Готов>> & Игра начинается, ход первым у хоста\\
+\hline
+2 & GUI + Console: подключиться к одной комнате & Игра начинается, консольный клиент видит поле символами\\
+\hline
+3 & Выстрел в пустую клетку & Ход переходит противнику, в логе <<МИМО>>\\
+\hline
+4 & Выстрел в корабль & Клетка помечается <<X>>, игрок ходит повторно\\
+\hline
+5 & Потопление корабля & Клетки вокруг обводятся как промахи\\
+\hline
+6 & Потопление всего флота & Сообщение о победе, запись в \texttt{stats.txt}\\
+\hline
+7 & Запрос статистики после игры & В топ-10 отображается победитель\\
+\hline
+\end{tabular}
+\end{table}
+
+% ===================== 3 АРХИТЕКТУРА =====================
+\section{Архитектура программы}
+\subsection{Общая схема}
+Приложение построено по шаблону MVC и разделено на подсистемы (пакеты):
+\begin{itemize}
+    \item \texttt{org.battleship.model} --- модель предметной области;
+    \item \texttt{org.battleship.view} --- представление;
+    \item \texttt{org.battleship.controller} --- контроллер;
+    \item \texttt{org.battleship.network} --- сетевая подсистема.
+\end{itemize}
+Схема взаимодействия подсистем представлена на рисунке 6.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=1.2cm and 1.5cm,
+    box/.style={rectangle, draw, rounded corners, minimum width=3.3cm, minimum height=1cm, align=center, fill=blue!5},
+    net/.style={rectangle, draw, minimum width=3.3cm, minimum height=1cm, align=center, fill=orange!10},
+    file/.style={rectangle, draw, minimum width=3.3cm, minimum height=0.9cm, align=center, fill=green!10},
+    arrow/.style={-{Stealth[length=3mm]}, thick}
+]
+
+\node[box] (view) {View\\ \small SwingClient / ConsoleClient};
+\node[box, below=of view] (ctrl) {Controller\\ \small ClientController};
+\node[net, below=of ctrl] (socket) {Socket (TCP)};
+
+\node[net, right=4cm of socket] (server) {GameServer\\ \small ServerSocket, ClientHandler};
+\node[box, above=of server] (room) {Room\\ \small player1, player2, currentPlayer};
+\node[box, above left=3cm and 1cm of room] (board2) {Board 2};
+\node[box, above right=3cm and 1cm of room] (board1) {Board 1};
+\node[file, below=of server] (files) {Текстовые файлы\\ \small server.log, stats.txt};
+
+\draw[arrow] (view) -- (ctrl);
+\draw[arrow] (ctrl) -- (socket);
+\draw[arrow] (socket) -- node[above]{\small TCP} (server);
+\draw[arrow] (server) -- (room);
+\draw[arrow] (room) -- (board1);
+\draw[arrow] (room) -- (board2);
+\draw[arrow] (server) -- (files);
+\end{tikzpicture}
+\caption{Схема взаимодействия подсистем (MVC + сеть)}
+\end{figure}
+
+\subsection{Взаимодействие подсистем}
+Обработка запроса происходит в следующем порядке:
+\begin{enumerate}
+    \item Клиент (View) получает действие пользователя (клик по клетке, нажатие кнопки) и передаёт его в \texttt{ClientController}.
+    \item \texttt{ClientController} формирует объект \texttt{Message} нужного типа и отправляет его через \texttt{ObjectOutputStream} по TCP.
+    \item \texttt{GameServer} принимает подключения через \texttt{ServerSocket}, создаёт по потоку \texttt{ClientHandler} на клиента.
+    \item \texttt{ClientHandler} читает \texttt{Message}, определяет тип и выполняет действие: создание/вход в комнату, запрос списка комнат/статистики, перегенерация поля, готовность, выстрел.
+    \item Сервер обращается к модели (\texttt{Board}), обрабатывает выстрел, формирует ответное сообщение и рассылает его обоим игрокам.
+    \item Клиент принимает ответное сообщение в потоке чтения и передаёт его в \texttt{View} (через \texttt{SwingUtilities.invokeLater} для Swing или напрямую для консоли).
+    \item \texttt{View} обновляет интерфейс (окрашивает клетку, добавляет строку в лог, запускает анимацию взрыва).
+\end{enumerate}
+
+\subsection{Состав пакетов}
+Распределение классов по пакетам показано в таблице 3.
+
+\begin{table}[H]
+\centering
+\caption{Пакеты приложения (org.battleship)}
+\begin{tabular}{|l|p{9cm}|}
+\hline
+\textbf{Пакет} & \textbf{Классы и интерфейсы}\\
+\hline
+\texttt{model} & \texttt{Cell}, \texttt{Ship}, \texttt{Board}, \texttt{CellState} (enum)\\
+\hline
+\texttt{controller} & \texttt{ClientController}\\
+\hline
+\texttt{network} & \texttt{GameServer}, \texttt{Message}\\
+\hline
+\texttt{view} & \texttt{SwingClient}, \texttt{ConsoleClient}\\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Хранение данных}
+Данные хранятся в текстовых файлах в каталоге запуска сервера (таблица 4).
+
+\begin{table}[H]
+\centering
+\caption{Файлы хранилища}
+\begin{tabular}{|l|p{9cm}|}
+\hline
+\textbf{Файл} & \textbf{Содержимое записи}\\
+\hline
+\texttt{server.log} & \texttt{[yyyy-MM-dd HH:mm:ss] сообщение} --- подключение клиента, создание комнаты, ход, завершение игры\\
+\hline
+\texttt{stats.txt} & \texttt{<победитель> победил, <проигравший> проиграл} --- по одной строке на завершённую игру\\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Протокол обмена сообщениями}
+Обмен идёт объектами \texttt{Message} (сериализуемые). Типы сообщений приведены в таблице 5.
+
+\begin{table}[H]
+\centering
+\caption{Типы сообщений (\texttt{Message.Type})}
+\begin{tabular}{|l|p{8cm}|}
+\hline
+\textbf{Тип} & \textbf{Назначение}\\
+\hline
+\texttt{CONNECT} & Идентификация клиента (никнейм)\\
+\hline
+\texttt{GET\_ROOMS} / \texttt{ROOM\_LIST} & Запрос и ответ со списком активных комнат\\
+\hline
+\texttt{CREATE\_ROOM} & Создание новой комнаты\\
+\hline
+\texttt{JOIN\_ROOM} & Присоединение к комнате\\
+\hline
+\texttt{RESHUFFLE\_BOARD} & Запрос новой расстановки кораблей\\
+\hline
+\texttt{BOARD\_UPDATED} & Отправка игроку его поля (\texttt{CellState[][]})\\
+\hline
+\texttt{READY\_TO\_PLAY} & Подтверждение готовности\\
+\hline
+\texttt{START\_GAME} & Сообщение о начале игры (с указанием первого хода)\\
+\hline
+\texttt{SHOOT} & Выстрел (координаты row, col)\\
+\hline
+\texttt{SHOOT\_RESULT} & Результат выстрела (0--3, координаты, текст)\\
+\hline
+\texttt{GAME\_OVER} & Сообщение о победе\\
+\hline
+\texttt{GET\_STATS} / \texttt{STATS} & Запрос и ответ со статистикой\\
+\hline
+\texttt{LOG} & Служебное сообщение для отображения в логе\\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Многопоточность и синхронизация}
+\begin{itemize}
+    \item На каждого подключившегося клиента сервер запускает отдельный поток \texttt{ClientHandler}.
+    \item Список комнат хранится в \texttt{ConcurrentHashMap}, что обеспечивает потокобезопасный доступ.
+    \item Логирование и сохранение статистики синхронизированы (методы \texttt{synchronized}) --- запись в \texttt{server.log} и \texttt{stats.txt} не пересекается.
+    \item В консольном клиенте ожидание хода реализовано через \texttt{wait()/notifyAll()} с общим монитором.
+    \item В графическом клиенте обновления интерфейса из потока чтения выполняются через \texttt{SwingUtilities.invokeLater}, чтобы не нарушать потокобезопасность Swing.
+\end{itemize}
+
+% ===================== 4 ОПИСАНИЕ КЛАССОВ =====================
+\section{Описание наиболее важных классов}
+
+\subsection{Пакет model}
+\textbf{Класс \texttt{Cell}.} Одна клетка игрового поля.
+\begin{itemize}
+    \item \texttt{boolean hasShip()} --- есть ли в клетке корабль;
+    \item \texttt{void setShip(Ship ship)} --- установить корабль и флаг наличия;
+    \item \texttt{boolean isHit()} --- обстреляна ли клетка;
+    \item \texttt{void setHit()} --- пометить как обстрелянную;
+    \item \texttt{Ship getShip()} --- ссылка на корабль.
+\end{itemize}
+
+\textbf{Класс \texttt{Ship}.} Корабль с размером и числом попаданий.
+\begin{itemize}
+    \item \texttt{Ship(int size)} --- создать корабль заданного размера;
+    \item \texttt{int getSize()} --- размер (1--4);
+    \item \texttt{void hit()} --- зафиксировать попадание;
+    \item \texttt{boolean isSunk()} --- потоплен ли корабль.
+\end{itemize}
+
+\textbf{Класс \texttt{Board}.} Игровая доска $10\times10$, хранит клетки и список кораблей.
+\begin{itemize}
+    \item \texttt{Board()} --- создаёт доску и случайно расставляет корабли стандартного флота;
+    \item \texttt{Cell getCell(int r, int c)} --- доступ к клетке;
+    \item \texttt{int getShipsLeft()} --- число непотопленных кораблей;
+    \item \texttt{int shoot(int r, int c)} --- обработать выстрел (0 --- уже стреляли, 1 --- мимо, 2 --- попадание, 3 --- корабль убит);
+    \item \texttt{List<int[]> getSunkShipCoordinates(int r, int c)} --- координаты потопленного корабля.
+\end{itemize}
+
+\textbf{Перечисление \texttt{CellState}.} Состояние клетки для передачи клиенту (\texttt{EMPTY}, \texttt{SHIP}, \texttt{MISS}, \texttt{HIT}, \texttt{SUNK\_AROUND}).
+
+\subsection{Пакет network}
+\textbf{Класс \texttt{Message}.} Сериализуемый контейнер для обмена данными (\texttt{Serializable}).
+\begin{itemize}
+    \item \texttt{Message(Type type)} --- создать сообщение указанного типа;
+    \item \texttt{Message(Type type, String text)} --- сообщение с текстом;
+    \item поля: \texttt{roomName}, \texttt{playerName}, \texttt{row}, \texttt{col}, \texttt{result}, \texttt{text}, \texttt{shooterName}, \texttt{nextTurnPlayer}, \texttt{sunkRows}, \texttt{sunkCols}, \texttt{myBoardState}.
+\end{itemize}
+
+\textbf{Класс \texttt{GameServer}.} Главный класс сервера.
+\begin{itemize}
+    \item \texttt{static void main(String[] args)} --- запуск сервера на порту 8000;
+    \item \texttt{static synchronized void log(String message)} --- запись в \texttt{server.log};
+    \item \texttt{static synchronized void saveStats(String winner, String loser)} --- запись в \texttt{stats.txt};
+    \item \texttt{static void sendBoardToPlayer(ClientHandler player, Board board)} --- отправка игроку его поля.
+\end{itemize}
+
+Внутренний класс \texttt{Room} хранит имя комнаты, двух игроков (\texttt{player1}, \texttt{player2}), две доски (\texttt{board1}, \texttt{board2}), флаг текущего игрока, флаги готовности. Внутренний класс \texttt{ClientHandler} реализует \texttt{Runnable} и обрабатывает все типы сообщений.
+
+\subsection{Пакет controller}
+\textbf{Класс \texttt{ClientController}.} Контроллер клиентской части, инкапсулирует отправку команд.
+\begin{itemize}
+    \item \texttt{void handleShootAction(int row, int col)} --- отправить выстрел;
+    \item \texttt{void handleReadyAction()} --- отправить готовность;
+    \item \texttt{void handleReshuffleAction()} --- запросить новую расстановку.
+\end{itemize}
+
+\subsection{Пакет view}
+\textbf{Класс \texttt{SwingClient}.} Графический клиент (View). Содержит \texttt{CardLayout} для переключения между лобби и игровой панелью.
+\begin{itemize}
+    \item \texttt{SwingClient()} --- конструктор, создаёт панели лобби и игры;
+    \item \texttt{void connectToServer(...)} --- подключение к серверу и запуск потока чтения;
+    \item \texttt{void handleMessage(Message msg)} --- обработка сообщений сервера (обновление поля, начало игры, результаты выстрелов, статистика, завершение);
+    \item \texttt{void updateGrid(JButton[][] grid, int r, int c, int result, ...)} --- обновление клетки после выстрела, запуск анимации взрыва;
+    \item \texttt{void animateExplosion(JButton btn)} --- 3-кадровая анимация взрыва через \texttt{Timer};
+    \item \texttt{void markAroundGrid(JButton[][] grid, int r, int c)} --- пометка клеток вокруг потопленного корабля.
+\end{itemize}
+
+\textbf{Класс \texttt{ConsoleClient}.} Консольный клиент (View). Отображает игровое поле символами, принимает координаты через \texttt{Scanner}. Работает по тому же протоколу. Ключевые методы: \texttt{start()}, \texttt{playGame()}, \texttt{handleMessage()}, \texttt{printBoard()}.
+
+\subsection{Пакет тестов}
+\textbf{Класс \texttt{BoardTest}.} Набор unit-тестов JUnit 5 для модели.
+\begin{itemize}
+    \item \texttt{testShotProcessing()} --- проверка статусов выстрела (мимо/попадание/корабль убит/уже стреляли);
+    \item \texttt{testShipsDoNotTouch()} --- проверка, что корабли не касаются друг друга даже диагонально;
+    \item \texttt{testMarkAroundSunkShip()} --- проверка обведения потопленного корабля точками;
+    \item \texttt{testWinCondition()} --- после обстрела всего поля все 10 кораблей потоплены.
+\end{itemize}
+
+% ===================== 5 ТЕСТИРОВАНИЕ, СБОРКА, GITHUB =====================
+\section{Тестирование, сборка и размещение проекта}
+
+\subsection{Unit-тестирование}
+Тесты находятся в \texttt{src/test/java/org/battleship/model/BoardTest.java} и покрывают модель. Для тестирования используется JUnit 5. Всего в проекте 4 теста (таблица 6).
+
+\begin{table}[H]
+\centering
+\caption{Тестовые классы и методы}
+\begin{tabular}{|l|p{9cm}|}
+\hline
+\textbf{Метод} & \textbf{Что проверяется}\\
+\hline
+\texttt{testShotProcessing} & Первый выстрел возвращает 1, 2 или 3; повторный выстрел в ту же клетку возвращает 0.\\
+\hline
+\texttt{testShipsDoNotTouch} & При обходе всех клеток разные корабли не имеют соседних клеток (включая диагонали).\\
+\hline
+\texttt{testMarkAroundSunkShip} & После потопления корабля все клетки вокруг него помечены как обстрелянные.\\
+\hline
+\texttt{testWinCondition} & В начале доски ровно 10 кораблей; после обстрела всего поля остаётся 0.\\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Сборка с помощью Maven}
+Проект собирается системой Maven (файл \texttt{pom.xml}, упаковка \texttt{jar}). Основные команды:
+\begin{itemize}
+    \item \texttt{mvn clean} --- очистка каталога \texttt{target};
+    \item \texttt{mvn compile} --- компиляция исходного кода (Java 11);
+    \item \texttt{mvn test} --- запуск unit-тестов;
+    \item \texttt{mvn clean package} --- полная сборка: очистка, компиляция, тесты и упаковка в \texttt{target/battleship-1.0.jar}.
+\end{itemize}
+
+Зависимости: JUnit 5 (область \texttt{test}); остальное --- стандартная библиотека JDK. Результат успешной сборки проекта показан на рисунке 7.
+
+\screenshot{maven.png}{Результат успешной сборки проекта}
+
+\subsection{Размещение на GitHub}
+Исходный код размещён в репозитории:
+\begin{center}
+\url{https://github.com/KINTOR36/battleship}
+\end{center}
+В репозитории находятся исходный код приложения, \texttt{pom.xml}, описание \texttt{README.md} и каталог \texttt{report} с исходными файлами этого отчёта в формате \LaTeX (рисунок 8).
+
+\screenshot{github.png}{Репозиторий проекта на GitHub}
+
+% ===================== ЗАКЛЮЧЕНИЕ =====================
+\section*{Заключение}
+\addcontentsline{toc}{section}{Заключение}
+В ходе курсовой работы разработана сетевая игра <<Морской бой>> на языке Java с использованием сокетов (TCP), Swing и консольного интерфейса. Реализованы все функции базовой и продвинутой версии: клиент-серверное взаимодействие по TCP, поддержка нескольких игровых комнат, два режима интерфейса (графический и консольный) с возможностью игры разных интерфейсов в одном матче, автоматическая расстановка кораблей, ручная перерасстановка в GUI, логика ходов с правилами <<попадание --- продолжаешь, промах --- переход хода>>, <<туман войны>>, анимация взрыва, логирование в \texttt{server.log}, хранение статистики в \texttt{stats.txt}, расширенная статистика (топ-10 игроков).
+
+Приложение разделено на подсистемы по шаблону MVC и пакеты \texttt{model}, \texttt{controller}, \texttt{network}, \texttt{view}. Корректность работы модели подтверждена 4 unit-тестами JUnit. Сборка выполняется Maven (\texttt{mvn clean package}), исходный код размещён на GitHub, отчёт подготовлен в формате \LaTeX.
+
+Возможные направления развития: сохранение состояния игры между перезапусками сервера, поддержка более двух игроков в комнате (наблюдатели), выбор сложности ИИ (игра против компьютера), интеграция с СУБД для хранения статистики, подключение авторизации с хешированием паролей.
+
+% ===================== ИСТОЧНИКИ =====================
+\section*{Список использованных источников}
+\addcontentsline{toc}{section}{Список использованных источников}
+\begin{enumerate}
+    \item Oracle Java Documentation: Sockets, Swing, Serialization. [Электронный ресурс]. URL: \url{https://docs.oracle.com/en/java/} (дата обращения: 07.12.2026).
+    \item Java Sockets Programming. [Электронный ресурс]. URL: \url{https://docs.oracle.com/javase/tutorial/networking/sockets/} (дата обращения: 07.12.2026).
+    \item Apache Maven Project. Guides. [Электронный ресурс]. URL: \url{https://maven.apache.org/guides/} (дата обращения: 07.12.2026).
+    \item JUnit 5 User Guide. [Электронный ресурс]. URL: \url{https://junit.org/junit5/docs/current/user-guide/} (дата обращения: 07.12.2026).
+    \item Code Conventions for the Java Programming Language. [Электронный ресурс]. URL: \url{https://www.oracle.com/java/technologies/javase/codeconventions-contents.html} (дата обращения: 07.12.2026).
+    \item GitHub Docs. [Электронный ресурс]. URL: \url{https://docs.github.com/} (дата обращения: 07.12.2026).
+\end{enumerate}
+
+\end{document}
